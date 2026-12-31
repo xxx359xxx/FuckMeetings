@@ -44,7 +44,7 @@ export interface Settings {
   codexCommand: string;
   overlayHotkey: string;
   shortcuts: Shortcuts;
-  transcriptionMode: "api" | "local" | "deepgram";
+  transcriptionMode: "api" | "local" | "deepgram" | "tinyasr";
   deepgramKey: string;
   deepgramModel: string;
   whisperExecutable: string;

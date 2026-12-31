@@ -54,6 +54,8 @@ jobs:
       - name: Build macOS audio and Whisper resources
         if: runner.os == 'macOS'
         run: bash scripts/build-macos-resources.sh
+      - name: Test TinyASR WAV decoder
+        run: cargo test --locked --manifest-path src-tauri/Cargo.toml --lib tinyasr_core::tests
       - name: Build signed updater and installer artifacts
         shell: bash
         env:

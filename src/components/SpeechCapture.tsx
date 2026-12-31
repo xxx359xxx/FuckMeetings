@@ -94,7 +94,7 @@ export function SpeechCapture({ onText, compact = false, flushRef }: { onText: (
             backlog.current += 1; if (mounted.current) setPending(backlog.current);
             queue.current = queue.current.then(async () => {
               try {
-                const local = snapshot.transcriptionMode === "local";
+                const local = snapshot.transcriptionMode === "local" || snapshot.transcriptionMode === "tinyasr";
                 const audioBytes = local ? await toWhisperWav(blob) : new Uint8Array(await blob.arrayBuffer());
                 const text = await transcribeRecording(audioBytes, local ? "interview.wav" : "interview.webm", snapshot);
                 if (mounted.current && text.trim()) onTextRef.current(text.trim());
@@ -131,7 +131,7 @@ export function SpeechCapture({ onText, compact = false, flushRef }: { onText: (
       <select aria-label="Источник звука интервью" className={`${inputCls} min-w-0 flex-1 py-1 text-xs`} value={source} disabled={active || pending > 0} onChange={(e) => setSource(e.target.value as "microphone" | "screen")}><option value="microphone">Микрофон</option><option value="screen">Звук экрана</option></select>
       {active ? <Button onClick={stop} className="text-xs"><Square size={13} /> Остановить</Button> : <Button onClick={() => void start()} disabled={pending > 0} className="text-xs"><Mic size={13} /> Слушать</Button>}
     </div>
-    <p className="mt-1.5 text-[11px] text-mist-400">{active ? "Слушаю: текст появляется после паузы или примерно через 10 секунд." : pending ? "Обрабатываю последние фрагменты…" : "Речь сохраняется в буфере; отправьте её кнопкой ответа или Ctrl+Shift+Enter."} {settings.transcriptionMode === "deepgram" ? "Deepgram" : settings.transcriptionMode === "local" ? "Локальная модель" : "API транскрибатора"}.</p>
+    <p className="mt-1.5 text-[11px] text-mist-400">{active ? "Слушаю: текст появляется после паузы или примерно через 10 секунд." : pending ? "Обрабатываю последние фрагменты…" : "Речь сохраняется в буфере; отправьте её кнопкой ответа или Ctrl+Shift+Enter."} {settings.transcriptionMode === "deepgram" ? "Deepgram" : settings.transcriptionMode === "tinyasr" ? "TinyASR · офлайн" : settings.transcriptionMode === "local" ? "Локальная модель" : "API транскрибатора"}.</p>
     {error && <p role="alert" className="mt-1 text-[11px] text-red-300 break-words">{error}</p>}
   </div>;
 }

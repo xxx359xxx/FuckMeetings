@@ -10,6 +10,8 @@ mod migration;
 mod macos_audio;
 mod screen_capture;
 mod transcribe;
+mod tinyasr_engine;
+mod tinyasr_core;
 
 use llm::AppState;
 use tauri::Manager;
@@ -52,6 +54,9 @@ pub fn run() {
             transcribe::transcribe_deepgram,
             transcribe::check_deepgram_key,
             transcribe::transcribe_local,
+            tinyasr_engine::install_tinyasr,
+            tinyasr_engine::tinyasr_installed,
+            tinyasr_engine::transcribe_tinyasr,
             local_models::install_local_model,
             local_models::delete_local_model,
             local_models::list_local_models,

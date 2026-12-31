@@ -51,7 +51,7 @@ fn model_info(id: &str) -> Option<(&'static str, u64, &'static str)> {
         _ => None,
     }
 }
-fn valid(path: &Path, size: u64, expected: &str) -> bool {
+pub(crate) fn valid(path: &Path, size: u64, expected: &str) -> bool {
     let Ok(mut f) = std::fs::File::open(path) else { return false };
     if f.metadata().map(|m| m.len()).unwrap_or(0) != size { return false; }
     let mut h = Sha256::new(); let mut b = [0u8; 65536];
@@ -67,7 +67,7 @@ fn models_dir(app: &tauri::AppHandle, directory: &str) -> Result<PathBuf, String
     if !path.is_dir() { return Err("Папка моделей не найдена".into()); }
     path.canonicalize().map_err(|e| e.to_string())
 }
-async fn download(url: &str, path: &Path, size: u64, hash: &str, stage: &str, progress: &Channel<InstallProgress>) -> Result<(), String> {
+pub(crate) async fn download(url: &str, path: &Path, size: u64, hash: &str, stage: &str, progress: &Channel<InstallProgress>) -> Result<(), String> {
     if valid(path, size, hash) { let _ = progress.send(InstallProgress { stage: stage.into(), downloaded:size, total:size }); return Ok(()); }
     let tmp = path.with_extension("partial");
     let result = async {

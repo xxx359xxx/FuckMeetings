@@ -1297,9 +1297,10 @@ dependencies = [
 
 [[package]]
 name = "fuckmeetings"
-version = "1.1.1"
+version = "1.2.0"
 dependencies = [
  "base64 0.22.1",
+ "flate2",
  "futures-util",
  "libloading 0.8.9",
  "reqwest 0.12.28",
@@ -1318,6 +1319,7 @@ dependencies = [
  "tauri-plugin-system-audio",
  "tauri-plugin-updater",
  "tempfile",
+ "tinyasr",
  "zip 2.6.1",
 ]
 
@@ -4984,6 +4986,10 @@ dependencies = [
  "num-conv",
  "time-core",
 ]
+
+[[package]]
+name = "tinyasr"
+version = "0.1.0"
 
 [[package]]
 name = "tinystr"

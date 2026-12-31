@@ -43,6 +43,8 @@ jobs:
         run: bash scripts/build-macos-resources.sh
       - name: Test provider model discovery
         run: cargo test --locked --manifest-path src-tauri/Cargo.toml --lib models::tests
+      - name: Test TinyASR WAV decoder
+        run: cargo test --locked --manifest-path src-tauri/Cargo.toml --lib tinyasr_core::tests
       - name: Check and build the installer
         run: pnpm exec tauri build --bundles ${{ matrix.bundle }}
       - name: Install and launch Windows app

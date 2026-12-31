@@ -18,8 +18,11 @@ export async function toWhisperWav(blob: Blob): Promise<Uint8Array> {
 }
 
 
-export async function transcribeRecording(audio: Uint8Array, name: string, settings: Settings): Promise<string> {
+export async function transcribeRecording(audio: Uint8Array, name: string, settings: Settings, timestamps = false): Promise<string> {
   const data = bytesToBase64(audio);
+  if (settings.transcriptionMode === "tinyasr") {
+    return invoke<string>("transcribe_tinyasr", { data, language: settings.transcriptionLanguage, timestamps });
+  }
   if (settings.transcriptionMode === "local") {
     if (/\.en(?:-q[0-9_]+)?\.bin$/i.test(settings.whisperModelPath) && settings.transcriptionLanguage !== "en") throw new Error("Установленная модель поддерживает только английский. Скачайте многоязычную модель для выбранного языка.");
     if (!settings.whisperExecutable || !settings.whisperModelPath) throw new Error("Укажите программу whisper-cli и файл модели в настройках транскрибатора.");

@@ -1,6 +1,6 @@
 [package]
 name = "fuckmeetings"
-version = "1.1.1"
+version = "1.2.0"
 description = "Open-source interview copilot & ATS resume tailor"
 authors = ["Den4ikSoftWare"]
 license = "MIT"
@@ -32,6 +32,8 @@ screenshots = "0.8.10"
 tempfile = "3"
 sha2 = "0.10"
 zip = { version = "2", default-features = false, features = ["deflate"] }
+flate2 = "1"
+tinyasr = { path = "vendor/tinyasr" }
 tauri-plugin-system-audio = "0.1.1"
 
 [target.'cfg(target_os = "macos")'.dependencies]
