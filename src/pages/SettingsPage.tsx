@@ -124,6 +124,8 @@ export function SettingsPage() {
   const [transcriptionError, setTranscriptionError] = useState("");
   const [transcriptionStatus, setTranscriptionStatus] = useState("");
   const [checkingTranscriber, setCheckingTranscriber] = useState(false);
+  const [tinyReady, setTinyReady] = useState(false);
+  useEffect(() => { if (settings.transcriptionMode === "tinyasr") void invoke<boolean>("tinyasr_installed").then(setTinyReady).catch((e) => setTranscriptionError(errMsg(e))); }, [settings.transcriptionMode]);
   const [localModel, setLocalModel] = useState("base");
   const [allModels, setAllModels] = useState(false);
   const [installedModels, setInstalledModels] = useState<LocalModel[]>([]);
@@ -178,6 +180,18 @@ export function SettingsPage() {
       await saveSettings(); await refreshModels();
       setTranscriptionStatus("Модель скачана и применена. Локальное распознавание готово к использованию.");
     } catch (e) { setTranscriptionError(`Не удалось установить модель: ${errMsg(e)}`); }
+    finally { setInstalling(false); }
+  }
+  async function installTinyAsr() {
+    setInstalling(true); setTranscriptionError(""); setTranscriptionStatus(""); setProgress(null);
+    const channel = new Channel<{ stage: string; downloaded: number; total: number }>();
+    channel.onmessage = setProgress;
+    try {
+      await invoke("install_tinyasr", { onProgress: channel });
+      setTinyReady(true);
+      await saveSettings();
+      setTranscriptionStatus("TinyASR готов к локальному распознаванию.");
+    } catch (e) { setTranscriptionError(errMsg(e)); }
     finally { setInstalling(false); }
   }
   async function saveTranscriber() {
@@ -448,9 +462,9 @@ export function SettingsPage() {
       
       {transcriptionError && <ErrorBanner text={transcriptionError} onClose={() => setTranscriptionError("")} />}
       
-      <Field label={tr("Способ распознавания")}><select className={cn(inputCls, "w-full")} value={settings.transcriptionMode} onChange={(e) => { setTranscriptionStatus(""); setTranscriptionError(""); patch({ transcriptionMode: e.target.value as "api" | "local" | "deepgram" }); }}><option value="api">{tr("API или локальный сервер (OpenAI-совместимый)")}</option><option value="deepgram">Deepgram</option><option value="local">{tr("Локальный whisper.cpp")}</option></select></Field>
+      <Field label={tr("Способ распознавания")}><select className={cn(inputCls, "w-full")} value={settings.transcriptionMode} onChange={(e) => { setTranscriptionStatus(""); setTranscriptionError(""); const mode = e.target.value as "api" | "local" | "deepgram" | "tinyasr"; patch({ transcriptionMode: mode, ...(mode === "tinyasr" && !["ru", "en", "uk"].includes(settings.transcriptionLanguage) ? { transcriptionLanguage: "ru" } : {}) }); }}><option value="api">{tr("API или локальный сервер (OpenAI-совместимый)")}</option><option value="deepgram">Deepgram</option><option value="local">{tr("Локальный whisper.cpp")}</option><option value="tinyasr">TinyASR · Telegram (offline)</option></select></Field>
       
-      <Field label={tr("Язык речи")} hint={tr("Выберите язык для распознавания")}><select className={cn(inputCls, "max-w-64")} value={settings.transcriptionLanguage} disabled={installing} onChange={(e) => patch({ transcriptionLanguage: e.target.value })}><option value="">{tr("Автоопределение")}</option><option value="ru">{tr("Русский")}</option><option value="en">English</option><option value="es">Español</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="pt">Português</option><option value="it">Italiano</option><option value="uk">Українська</option><option value="tr">Türkçe</option><option value="zh">中文</option><option value="ja">日本語</option><option value="ar">العربية</option></select></Field>
+      <Field label={tr("Язык речи")} hint={tr("Выберите язык для распознавания")}><select className={cn(inputCls, "max-w-64")} value={settings.transcriptionLanguage} disabled={installing} onChange={(e) => patch({ transcriptionLanguage: e.target.value })}>{settings.transcriptionMode !== "tinyasr" && <option value="">{tr("Автоопределение")}</option>}<option value="ru">{tr("Русский")}</option><option value="en">English</option>{settings.transcriptionMode === "tinyasr" ? <option value="uk">Українська</option> : <><option value="es">Español</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="pt">Português</option><option value="it">Italiano</option><option value="uk">Українська</option><option value="tr">Türkçe</option><option value="zh">中文</option><option value="ja">日本語</option><option value="ar">العربية</option></>}</select></Field>
       
       {settings.transcriptionMode === "api" ? <>
         
@@ -464,6 +478,13 @@ export function SettingsPage() {
         
         <div className="grid gap-3 md:grid-cols-2"><Field label={tr("Модель Deepgram")} hint={tr("nova-3 поддерживает русский")}><input className={cn(inputCls, "w-full")} value={settings.deepgramModel} onChange={(e) => { setTranscriptionStatus(""); patch({ deepgramModel: e.target.value }); }} /></Field><Field label={tr("API-ключ Deepgram")}><input type="password" className={cn(inputCls, "w-full")} value={settings.deepgramKey} onChange={(e) => { setTranscriptionStatus(""); setTranscriptionError(""); patch({ deepgramKey: e.target.value }); }} /></Field></div>
       
+      </> : settings.transcriptionMode === "tinyasr" ? <>
+        <div className="rounded-lg border border-ink-700 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold">TinyASR · Telegram</h3><span className="text-xs text-mist-400">{tinyReady ? "Установлено" : "Не установлено"}</span></div>
+          <p className="mt-2 text-xs text-mist-400">Локальная INT4-модель · русский, английский, украинский · около 34 МиБ вместе с VAD. Аудио не отправляется на сервер. Выберите один язык на запись.</p>
+          <div className="mt-3 flex flex-wrap gap-2"><Button variant="primary" disabled={installing} onClick={() => void installTinyAsr()}>{installing ? tr("Устанавливаю…") : tinyReady ? "Проверить модель" : tr("Скачать и применить")}</Button></div>
+          {installing && progress && <div className="mt-2 text-xs" role="status">{progress.stage}: {Math.round(progress.downloaded / progress.total * 100)}%<progress className="ml-2" max={progress.total} value={progress.downloaded} /></div>}
+        </div>
       </> : <><p className="text-xs text-mist-400">{tr("Локальная модель работает на компьютере. Для английского доступны специализированные модели; Large v3 Turbo подходит для разных языков.")}</p>
         <Field label={tr("Папка для моделей Whisper")} hint={tr("Оставьте пустым для папки приложения. При смене папки ранее скачанные модели останутся на прежнем месте.")}><div className="flex gap-2"><input className={cn(inputCls, "w-full")} value={settings.whisperModelsDir} disabled={installing || managingModel} onChange={(e) => patch({ whisperModelsDir: e.target.value })} placeholder={tr("Папка приложения (по умолчанию)")} /><Button disabled={installing || managingModel} onClick={() => void pickModelsDir()}>{tr("Выбрать")}</Button></div></Field>
         

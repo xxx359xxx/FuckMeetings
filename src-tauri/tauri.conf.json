@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "FuckMeetings",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "identifier": "com.den4iksoftware.fuckmeetings",
   "build": {
     "beforeDevCommand": "pnpm dev",
@@ -83,6 +83,11 @@
     "active": true,
     "publisher": "Den4ikSoftWare",
     "targets": "all",
+    "resources": {
+      "vendor/tinyasr/LICENSE": "tinyasr/LICENSE",
+      "vendor/tinyasr/SILERO-VAD-LICENSE": "tinyasr/SILERO-VAD-LICENSE",
+      "vendor/tinyasr/UPSTREAM.txt": "tinyasr/UPSTREAM.txt"
+    },
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

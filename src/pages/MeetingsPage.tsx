@@ -242,6 +242,10 @@ export function MeetingsPage({ onOpenSettings }: { onOpenSettings: () => void })
     catch (e) { setError(errMsg(e)); }
   }
   async function recognize(track: AudioTrack): Promise<string> {
+    if (settings.transcriptionMode === "tinyasr") {
+      const bytes = await toWhisperWav(new Blob([track.bytes.slice().buffer]));
+      return transcribeRecording(bytes, "meeting.wav", settings, true);
+    }
     if (settings.transcriptionMode !== "local" || track.name.toLowerCase().endsWith(".wav")) return transcribeRecording(track.bytes, track.name, settings);
     const bytes = await toWhisperWav(new Blob([track.bytes.slice().buffer]));
     return transcribeRecording(bytes, "meeting.wav", settings);
